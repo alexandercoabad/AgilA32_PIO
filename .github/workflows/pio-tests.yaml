@@ -24,7 +24,7 @@ jobs:
 
       - name: Install iverilog
         shell: bash
-        run: sudo apt-get update && sudo apt-get install -y iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog sigrok-cli
 
       - name: Setup python
         uses: actions/setup-python@v6
@@ -56,6 +56,17 @@ jobs:
             cp results.xml results_random_seed$seed.xml
             python -m cocotb_tools.check_results results.xml
           done
+
+      - name: Independent decoding (sigrok)
+        shell: bash
+        run: |
+          cd test
+          # test/test_pio_sigrok.py dumps the UART / SPI (4 modes) / I2C pads as VCD; sigrok-cli decodes them and
+          # tools/sigrok_check.py compares the decoded bytes with the payload (plus 7 negative checks that must fail)
+          rm -f results.xml
+          make -f Makefile.sigrok
+          python -m cocotb_tools.check_results results.xml
+          python ../tools/sigrok_check.py sigrok_out
 
       - name: Random start-up contents (register file, RAM, PIO FIFO memory)
         shell: bash
