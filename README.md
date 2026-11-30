@@ -209,6 +209,9 @@ unchanged.
   (break frames, +-1.5 % baud error), SPI modes 0-3, I2C master (random clock stretching, wrong address) and PS/2 RX -- each checked
   against a reference model with bit-timing checks; seeds 1-6 passed locally, and `pio-tests.yaml` runs seeds 1-5: it passed on GitHub
   (run #54, push `f5e5942`, 30 Oct 2026, 25 min 11 s; every seed 64/64, no failures) (see `CHANGES_oct30_random_tests.md`).
+- **Independent decoding with sigrok** (`test/test_pio_sigrok.py`, `tools/sigrok_check.py`, Nov 2026): the UART TX, SPI (modes 0-3) and I2C
+  (write, read) simulation waveforms are exported as VCD and decoded by `sigrok-cli`'s own `uart`, `spi` and `i2c` decoders; the decoded bytes
+  equal the bytes sent in all 7 captures (14 checks incl. 7 negative ones that must fail). Simulated pads only: no gate delays, no silicon.
 - Gate-level tests run on the hardened netlist in CI (first run: 12/12 passing, including the PIO smoke test `test_pio_postlayout_echo_and_pulses`; 2,587 s, about 50 min for the `gl_test` job). Feature 20 adds a second post-layout test, the PIO signature test `test_pio_postlayout_signature`. In the gds run of 5-6 Oct 2026 (push `79f0997`, run #65) the gate-level job passed **13/13** on the placed netlist, signature test included: the signature test took 7,564 s (4.40 million simulated clocks) and the smoke test 3,444 s in that run; the `gl_test` job took 3 h 11 min and the whole `gds` workflow 5 h 52 min (`gds` 2 h 40 min, `gl_test` 3 h 11 min, precheck 8 min; the total is about `gds` plus `gl_test`, so precheck overlaps). That is inside GitHub's 360-minute limit per job, but it is a long wait for every push; run times also vary with the hosted machine.
 
 **7. Designed for the synthesis flow, not just for simulation.** The first
@@ -482,6 +485,7 @@ formal/
   check_mutants.py        28 deliberately broken copies of the design; every harness must reject each one
   README.md               what is proven, the limits, the toolchain note
 test/
+  test_pio_sigrok.py      cocotb: dumps UART / SPI (modes 0-3) / I2C pad waveforms as VCD for sigrok (Makefile.sigrok); decoded by tools/sigrok_check.py
   tb.v, test.py           cocotb testbench: self-test pass/fail, demo counter, full bootload-and-run
   test_pio_random.py      64 constrained-random cocotb protocol tests per seed on pio.v (UART, SPI, I2C, PS/2); Makefile.random, PIO_RANDOM_SEED / PIO_RANDOM_N
   test_pio_gl.py          cocotb post-layout smoke test (also runs in the gate-level CI job): PIO echo + pulse programs through the pads; image `pio_gl_smoke_flash_image.hex`
@@ -532,6 +536,7 @@ make standalone-tests   # QSPI engine, clock divider, generic SPI peripheral, ex
                          # PS/2 reader/ASCII, asm_pineapple.py instruction-encoding tests, all PIO
                          # testbenches (pio.v level and CPU-driven, incl. 1-Wire, VGA and CAN), and at the
                          # end the 120 cocotb PIO protocol tests (Makefile.proto)
+make -f Makefile.sigrok && python3 ../tools/sigrok_check.py sigrok_out   # independent decoding of UART/SPI/I2C waveforms with sigrok-cli (apt-get install sigrok-cli)
 make benches            # only the Icarus testbenches (about 5 minutes)
 make RANDOM_INIT=3      # start-up test: every flip-flop that rst_n does not clear starts with random contents (also: make benches RANDOM_INIT=3)
 make -f Makefile.proto COCOTB_TEST_FILTER=test_onewire_read_rom   # one protocol test (the longest,
