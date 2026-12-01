@@ -62,7 +62,7 @@ jobs:
         run: |
           # builds Raspberry Pi's pioasm (pico-sdk, pinned commit), compares its output with tools/pioasm.py for all programs in
           # pio/ and pio/stock/, then runs the stock pico-examples programs on pio.v using the OFFICIAL assembler's words
-          export PIOASM=$(tools/build_pioasm.sh)
+          export PIOASM=$(sh tools/build_pioasm.sh)
           python tools/pioasm_crosscheck.py --emit test/stock_official
           cd test
           rm -f results.xml
