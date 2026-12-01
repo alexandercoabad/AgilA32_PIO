@@ -111,7 +111,51 @@ def _strip(line):
     return line.strip()
 
 
-def assemble(text, name=None, origin=0):
+def _clean_and_split(text):
+    """Blank out pioasm code blocks (`% c-sdk { ... %}`, ignored like pioasm does for other languages)
+    and split the file at `.program`.  Returns [(name, text)]: lines before the first `.program`
+    (e.g. `.pio_version`) are shared; line numbers are kept (removed lines become blank)."""
+    lines, in_block = [], False
+    for raw in text.splitlines():
+        st = raw.strip()
+        if in_block:
+            if st.startswith("%}"):
+                in_block = False
+            lines.append("")
+        elif st.startswith("%") and st.endswith("{"):
+            in_block = True
+            lines.append("")
+        else:
+            lines.append(raw)
+    if in_block:
+        raise AsmError("unterminated code block (`% ... {` without `%}`)")
+    starts = [i for i, l in enumerate(lines) if re.match(r"\s*\.program\b", l)]
+    if len(starts) <= 1:
+        return [(None, "\n".join(lines))]
+    out = []
+    for k, i in enumerate(starts):
+        end = starts[k + 1] if k + 1 < len(starts) else len(lines)
+        keep = [l if (j < starts[0] or i <= j < end) else "" for j, l in enumerate(lines)]
+        out.append((lines[i].split(None, 1)[1].strip(), "\n".join(keep)))
+    return out
+
+
+def assemble_all(text, origin=0):
+    """Assemble every `.program` in a pioasm file (one Program each)."""
+    return [assemble(t, name=n, origin=origin, _split=False) for n, t in _clean_and_split(text)]
+
+
+def assemble(text, name=None, origin=0, _split=True):
+    if _split:
+        parts = _clean_and_split(text)
+        if len(parts) > 1:
+            pick = [t for n, t in parts if n == name]
+            if not pick:
+                raise AsmError("file has %d programs (%s): pass name=... or use assemble_all()"
+                               % (len(parts), ", ".join(n for n, _ in parts)))
+            text = pick[0]
+        else:
+            text = parts[0][1]
     prog = Program(name or "program")
     prog.origin = origin
     lines = []           # (lineno, kind, payload)
@@ -157,6 +201,9 @@ def assemble(text, name=None, origin=0):
                 prog.wrap_target = len(lines)
             elif d == ".wrap":
                 prog.wrap = len(lines) - 1
+            elif d == ".pio_version":
+                if rest.split("//")[0].strip() not in ("0", "RP2040", "rp2040"):
+                    raise AsmError("line %d: only PIO version 0 (RP2040) is implemented" % no)
             elif d in (".origin", ".lang_opt", ".clock_div", ".fifo"):
                 pass
             elif d == ".word":

@@ -11,7 +11,7 @@
 >
 > **Third-party material:** the PIO block is an independent implementation, not affiliated with or endorsed by Raspberry Pi Ltd; "Raspberry Pi", "RP2040" and "Pico" are Raspberry Pi's trademarks, used only to say what the block is compatible with. Some programs in `pio/` are derived from the Pico SDK / pico-examples (BSD-3-Clause); see [`NOTICE.md`](NOTICE.md).
 >
-> Developed by Alexander Co Abad with the help of Claude AI (Sonnet 5.5).
+> Developed by Alexander Co Abad with the help of Claude AI. **AI disclosure:** Claude, used on a **Free Claude account**, model **Sonnet 5.5**, effort **Medium**, **Manual** (prompted and reviewed by the author, no autonomous runs); see Documentation Section 11.
 
 Originally inspired by [Pineapple ONE](https://pineapple-one.github.io/),
 a RISC-V CPU built entirely out of discrete 7400-series logic chips (no
@@ -158,8 +158,9 @@ the CPU can be halted for power or debugging without corrupting a transfer.
 instruction set (JMP WAIT IN OUT PUSH/PULL MOV IRQ SET, side-set, delays,
 autopush/autopull, IRQ flags, 16.8 fractional divider). Pico SDK `uart_tx`,
 `uart_rx_mini` and `spi_cpha0` run as-is on pins 0-9, and `tools/pioasm.py`
-assembles stock `pioasm` syntax, so existing PIO programs are a starting
-point rather than something to rewrite.
+assembles stock `pioasm` syntax (including `.pio_version 0` and `% c-sdk { }` blocks, multi-program files), so existing PIO programs are a
+starting point rather than something to rewrite. This is checked against the official `pioasm`, not just claimed: see
+"Official `pioasm` cross-check and unmodified Pico examples" below.
 
 **5. Open-drain buses on a real bidirectional pad.** Pins 8-9 (`uio[4]`,
 `uio[5]`) use `PINDIR` as the true output enable, which is what makes I2C
@@ -211,7 +212,17 @@ unchanged.
   (run #54, push `f5e5942`, 30 Oct 2026, 25 min 11 s; every seed 64/64, no failures) (see `CHANGES_oct30_random_tests.md`).
 - **Independent decoding with sigrok** (`test/test_pio_sigrok.py`, `tools/sigrok_check.py`, Nov 2026): the UART TX, SPI (modes 0-3) and I2C
   (write, read) simulation waveforms are exported as VCD and decoded by `sigrok-cli`'s own `uart`, `spi` and `i2c` decoders; the decoded bytes
-  equal the bytes sent in all 7 captures (14 checks incl. 7 negative ones that must fail). Simulated pads only: no gate delays, no silicon.
+  equal the bytes sent in all 10 captures (20 checks incl. 10 negative ones that must fail; 3 of the captures are the unmodified Pico programs below). Simulated pads only: no gate delays, no silicon.
+- **Official `pioasm` cross-check and unmodified Pico examples** (`tools/pioasm_crosscheck.py`, `pio/stock/`, `test/test_pio_stock.py`, Dec 2026):
+  `tools/build_pioasm.sh` builds Raspberry Pi's own `pioasm` (pico-sdk commit `079c6f3`); for all **36 programs in 30 files** (the 25 files in
+  `pio/` and five pico-examples files copied verbatim into `pio/stock/`, hashes in `pio/stock/README.md`) its instruction words, wrap points
+  and side-set settings are **identical** to `tools/pioasm.py` (0 mismatches). Five stock programs -- `uart_tx`, `uart_rx_mini`, `uart_rx`,
+  `spi_cpha0`, `spi_cpha1`, source unmodified -- were then loaded into `pio.v` using the **official assembler's words** (our assembler is not in
+  the loop) and passed: UART TX bit-exact, UART RX 7 frames, SPI MOSI/MISO bytes; the UART TX and SPI captures are also decoded by sigrok.
+  Findings that this check produced, now fixed: `tools/pioasm.py` rejected stock files (`.pio_version`, `% c-sdk { }` blocks, several programs
+  per file) and `pio/i2c_slave_rx.pio` used `WRITE_BYTES + 1` without parentheses, which the official `pioasm` rejects (same words after the fix).
+  Not covered: the stock pico-examples `i2c.pio` is cross-checked as words only (it is not run, this block's I2C uses the swapped side-set
+  polarity), `ws2812.pio` likewise; RP2350 (PIO version 1) features are rejected.
 - Gate-level tests run on the hardened netlist in CI (first run: 12/12 passing, including the PIO smoke test `test_pio_postlayout_echo_and_pulses`; 2,587 s, about 50 min for the `gl_test` job). Feature 20 adds a second post-layout test, the PIO signature test `test_pio_postlayout_signature`. In the gds run of 5-6 Oct 2026 (push `79f0997`, run #65) the gate-level job passed **13/13** on the placed netlist, signature test included: the signature test took 7,564 s (4.40 million simulated clocks) and the smoke test 3,444 s in that run; the `gl_test` job took 3 h 11 min and the whole `gds` workflow 5 h 52 min (`gds` 2 h 40 min, `gl_test` 3 h 11 min, precheck 8 min; the total is about `gds` plus `gl_test`, so precheck overlaps). That is inside GitHub's 360-minute limit per job, but it is a long wait for every push; run times also vary with the hosted machine.
 
 **7. Designed for the synthesis flow, not just for simulation.** The first
@@ -460,6 +471,7 @@ tools/
   build_ps2_ascii.py       PS/2 keyboard reader, Step 2: scancode -> ASCII translation
   gl_echo.pio / gl_pulses.pio   (in pio/) programs of the post-layout smoke test, built by tools/build_pio_gl_smoke.py
   gl_sig0.pio / gl_sig1.pio     (in pio/) programs of the post-layout signature test, built by tools/build_pio_gl_sig.py
+  pioasm_crosscheck.py, build_pioasm.sh   cross-check of pioasm.py against the official pioasm (36 programs); builds that pioasm
   pioasm.py, pio_host.py, pio_i2c.py, build_pio_uart.py, build_pio_i2c.py, build_pio_multi.py, build_pio_spi4.py, build_pio_jtag.py, build_pio_onewire.py, build_pio_vga.py   PIO assembler/disassembler, flash-image host library, UART demo
   build_pio_ps2_rx.py, build_pio_usb.py, build_pio_ws2812.py, build_pio_ws2812_repeat.py, build_pio_i2c_slave.py   more CPU-driven PIO flash images (each is paired with a tb_pio_cpu_*.v)
   pio_i2c.py, pio_i2c_mm.py, pio_i2c_slave.py, pio_usb.py   host-side helpers / transaction models used by the cocotb tests
@@ -485,6 +497,7 @@ formal/
   check_mutants.py        28 deliberately broken copies of the design; every harness must reject each one
   README.md               what is proven, the limits, the toolchain note
 test/
+  test_pio_stock.py       cocotb: unmodified pico-examples programs (UART TX/RX, SPI cpha0/1) assembled by the official pioasm, run on pio.v; Makefile.stock
   test_pio_sigrok.py      cocotb: dumps UART / SPI (modes 0-3) / I2C pad waveforms as VCD for sigrok (Makefile.sigrok); decoded by tools/sigrok_check.py
   tb.v, test.py           cocotb testbench: self-test pass/fail, demo counter, full bootload-and-run
   test_pio_random.py      64 constrained-random cocotb protocol tests per seed on pio.v (UART, SPI, I2C, PS/2); Makefile.random, PIO_RANDOM_SEED / PIO_RANDOM_N
@@ -536,6 +549,7 @@ make standalone-tests   # QSPI engine, clock divider, generic SPI peripheral, ex
                          # PS/2 reader/ASCII, asm_pineapple.py instruction-encoding tests, all PIO
                          # testbenches (pio.v level and CPU-driven, incl. 1-Wire, VGA and CAN), and at the
                          # end the 120 cocotb PIO protocol tests (Makefile.proto)
+PIOASM=$(../tools/build_pioasm.sh) python3 ../tools/pioasm_crosscheck.py --emit stock_official && make -f Makefile.stock   # official pioasm vs tools/pioasm.py, then the stock Pico programs on pio.v
 make -f Makefile.sigrok && python3 ../tools/sigrok_check.py sigrok_out   # independent decoding of UART/SPI/I2C waveforms with sigrok-cli (apt-get install sigrok-cli)
 make benches            # only the Icarus testbenches (about 5 minutes)
 make RANDOM_INIT=3      # start-up test: every flip-flop that rst_n does not clear starts with random contents (also: make benches RANDOM_INIT=3)

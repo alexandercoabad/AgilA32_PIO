@@ -18,7 +18,7 @@ are copies of, or derived from, programs in those projects:
 | File | Origin | Change here |
 |---|---|---|
 | `pio/uart_tx.pio` | Pico SDK `uart_tx` | none |
-| `pio/uart_rx.pio` | Pico SDK / pico-examples `uart_rx_mini` | none |
+| `pio/uart_rx.pio` | pico-examples `uart_rx` (the framing-error variant; the program is named `uart_rx_mini` in this file) | comments shortened |
 | `pio/spi_master.pio` | Pico SDK `spi_cpha0` | none |
 | `pio/spi_cpha1.pio` | Pico SDK `spi_cpha1` | none |
 | `pio/i2c.pio` | pico-examples `pio/i2c/i2c.pio` | side-set polarity swapped |
@@ -61,3 +61,9 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 `tools/pioasm.py` is a new assembler that accepts the same source syntax as Raspberry Pi's `pioasm`; it contains no code
 from that tool. The RISC-V C flow in `c/` uses an RV32I GCC toolchain installed separately; none of its files are included.
+
+## Verbatim copies of pico-examples programs
+
+`pio/stock/` holds five unmodified files from pico-examples (`uart_tx.pio`, `uart_rx.pio`, `spi.pio`, `i2c.pio`, `ws2812.pio`), Copyright (c)
+2020 Raspberry Pi (Trading) Ltd., SPDX-License-Identifier: BSD-3-Clause, used only to test this project's assembler and PIO block. Source commit
+and file hashes: `pio/stock/README.md`. `tools/build_pioasm.sh` downloads and builds Raspberry Pi's `pioasm` from the Pico SDK (BSD-3-Clause) at test time; it is not stored in this repository.

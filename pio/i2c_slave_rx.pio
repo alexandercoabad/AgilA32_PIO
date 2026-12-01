@@ -52,5 +52,5 @@ isaddr:
     jmp x!=y idle                 ; not for us: no ACK
     out x, 1                      ; x = R/W
     jmp x-- idle                  ; read request: not supported by this program
-    set x, WRITE_BYTES + 1
+    set x, (WRITE_BYTES + 1)
     jmp ack

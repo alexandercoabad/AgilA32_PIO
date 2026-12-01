@@ -1,0 +1,10 @@
+# Stock Pico example programs: cd test && make -f Makefile.stock
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+SRC_DIR = $(PWD)/../src
+VERILOG_SOURCES = $(SRC_DIR)/pio.v $(SRC_DIR)/pio_sm.v $(SRC_DIR)/pio_fifo.v
+COMPILE_ARGS += -I$(SRC_DIR)
+TOPLEVEL = pio
+COCOTB_TEST_MODULES = test_pio_stock
+SIM_BUILD = sim_build/stock
+include $(shell cocotb-config --makefiles)/Makefile.sim
