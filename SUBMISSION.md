@@ -2,7 +2,7 @@
 
 Deadline: **18 Jan 2027**. Selection is announced in early February 2027, for the March 2027 IHP SG13CMOS5L shuttle.
 This file lists each requirement from the organisers' October 2026 update and where to find the evidence.
-Last updated 3 Nov 2026 (gds run #122 on the SG13 CMOS5L flow with the organisers' current action tag; earlier run #90; formal run #3 and pio-tests run #54 on 30 Oct 2026).
+Last updated 1 Dec 2026 (`pio-tests` passed with the new sigrok decoding and official-`pioasm` steps, Appendix D of the PDF; earlier: gds run #122 on the SG13 CMOS5L flow with the organisers' current action tag; earlier run #90; formal run #3 and pio-tests run #54 on 30 Oct 2026).
 
 | Requirement | Where it is | Status |
 |---|---|---|

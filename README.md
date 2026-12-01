@@ -212,7 +212,7 @@ unchanged.
   (run #54, push `f5e5942`, 30 Oct 2026, 25 min 11 s; every seed 64/64, no failures) (see `CHANGES_oct30_random_tests.md`).
 - **Independent decoding with sigrok** (`test/test_pio_sigrok.py`, `tools/sigrok_check.py`, Nov 2026): the UART TX, SPI (modes 0-3) and I2C
   (write, read) simulation waveforms are exported as VCD and decoded by `sigrok-cli`'s own `uart`, `spi` and `i2c` decoders; the decoded bytes
-  equal the bytes sent in all 10 captures (20 checks incl. 10 negative ones that must fail; 3 of the captures are the unmodified Pico programs below). Simulated pads only: no gate delays, no silicon.
+  equal the bytes sent in all 10 captures (20 checks incl. 10 negative ones that must fail; 3 of the captures are the unmodified Pico programs below). Simulated pads only: no gate delays, no silicon. The `pio-tests` workflow with this step passed on GitHub on 1 Dec 2026.
 - **Official `pioasm` cross-check and unmodified Pico examples** (`tools/pioasm_crosscheck.py`, `pio/stock/`, `test/test_pio_stock.py`, Dec 2026):
   `tools/build_pioasm.sh` builds Raspberry Pi's own `pioasm` (pico-sdk commit `079c6f3`); for all **36 programs in 30 files** (the 25 files in
   `pio/` and five pico-examples files copied verbatim into `pio/stock/`, hashes in `pio/stock/README.md`) its instruction words, wrap points
@@ -223,6 +223,7 @@ unchanged.
   per file) and `pio/i2c_slave_rx.pio` used `WRITE_BYTES + 1` without parentheses, which the official `pioasm` rejects (same words after the fix).
   Not covered: the stock pico-examples `i2c.pio` is cross-checked as words only (it is not run, this block's I2C uses the swapped side-set
   polarity), `ws2812.pio` likewise; RP2350 (PIO version 1) features are rejected.
+  The `pio-tests` workflow with these steps passed on GitHub on 1 Dec 2026 (every step; artifact `pio-test-logs`: random seeds 1-5 64/64 each, start-up seeds 1-5 13/13 each, no FAIL). The documentation PDF has the same results in the new Appendix D (27 pages).
 - Gate-level tests run on the hardened netlist in CI (first run: 12/12 passing, including the PIO smoke test `test_pio_postlayout_echo_and_pulses`; 2,587 s, about 50 min for the `gl_test` job). Feature 20 adds a second post-layout test, the PIO signature test `test_pio_postlayout_signature`. In the gds run of 5-6 Oct 2026 (push `79f0997`, run #65) the gate-level job passed **13/13** on the placed netlist, signature test included: the signature test took 7,564 s (4.40 million simulated clocks) and the smoke test 3,444 s in that run; the `gl_test` job took 3 h 11 min and the whole `gds` workflow 5 h 52 min (`gds` 2 h 40 min, `gl_test` 3 h 11 min, precheck 8 min; the total is about `gds` plus `gl_test`, so precheck overlaps). That is inside GitHub's 360-minute limit per job, but it is a long wait for every push; run times also vary with the hosted machine.
 
 **7. Designed for the synthesis flow, not just for simulation.** The first
