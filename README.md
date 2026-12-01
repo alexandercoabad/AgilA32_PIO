@@ -549,7 +549,7 @@ make standalone-tests   # QSPI engine, clock divider, generic SPI peripheral, ex
                          # PS/2 reader/ASCII, asm_pineapple.py instruction-encoding tests, all PIO
                          # testbenches (pio.v level and CPU-driven, incl. 1-Wire, VGA and CAN), and at the
                          # end the 120 cocotb PIO protocol tests (Makefile.proto)
-PIOASM=$(../tools/build_pioasm.sh) python3 ../tools/pioasm_crosscheck.py --emit stock_official && make -f Makefile.stock   # official pioasm vs tools/pioasm.py, then the stock Pico programs on pio.v
+PIOASM=$(sh ../tools/build_pioasm.sh) python3 ../tools/pioasm_crosscheck.py --emit stock_official && make -f Makefile.stock   # official pioasm vs tools/pioasm.py, then the stock Pico programs on pio.v
 make -f Makefile.sigrok && python3 ../tools/sigrok_check.py sigrok_out   # independent decoding of UART/SPI/I2C waveforms with sigrok-cli (apt-get install sigrok-cli)
 make benches            # only the Icarus testbenches (about 5 minutes)
 make RANDOM_INIT=3      # start-up test: every flip-flop that rst_n does not clear starts with random contents (also: make benches RANDOM_INIT=3)

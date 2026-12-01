@@ -6,7 +6,7 @@ pio/stock/ are byte-for-byte the pico-examples files (see pio/stock/README.md). 
 assembler nor any edited source is in the loop.  UART TX and SPI modes 0/1 are also exported as VCD for
 sigrok (tools/sigrok_check.py), UART RX is checked from the received bytes.
 
-    PIOASM=$(tools/build_pioasm.sh) python3 tools/pioasm_crosscheck.py --emit test/stock_official
+    PIOASM=$(sh tools/build_pioasm.sh) python3 tools/pioasm_crosscheck.py --emit test/stock_official
     cd test && make -f Makefile.stock
 """
 import json

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the official Raspberry Pi `pioasm` (pico-sdk, pinned commit) into tools/_pioasm/pioasm.
-# Needs git, cmake, bison, flex and a C++ compiler.  Usage: tools/build_pioasm.sh  ->  prints the binary path.
+# Needs git, cmake, bison, flex and a C++ compiler.  Usage: sh tools/build_pioasm.sh  ->  prints the binary path.
 set -e
 SDK_COMMIT=079c6f39023649b154152db30f1d781e884879bc
 D="$(cd "$(dirname "$0")" && pwd)/_pioasm"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cross-check tools/pioasm.py against the official Raspberry Pi `pioasm`.
 
-    PIOASM=$(tools/build_pioasm.sh) python3 tools/pioasm_crosscheck.py [--emit DIR]
+    PIOASM=$(sh tools/build_pioasm.sh) python3 tools/pioasm_crosscheck.py [--emit DIR]
 
 For every program in pio/*.pio (this project's) and pio/stock/*.pio (verbatim pico-examples) the official
 `pioasm -o json` output and tools/pioasm.py must agree on every instruction word, the wrap points and the
