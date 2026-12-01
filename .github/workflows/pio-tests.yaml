@@ -24,7 +24,7 @@ jobs:
 
       - name: Install iverilog
         shell: bash
-        run: sudo apt-get update && sudo apt-get install -y iverilog sigrok-cli
+        run: sudo apt-get update && sudo apt-get install -y iverilog sigrok-cli cmake bison flex
 
       - name: Setup python
         uses: actions/setup-python@v6
@@ -57,12 +57,24 @@ jobs:
             python -m cocotb_tools.check_results results.xml
           done
 
+      - name: Official pioasm cross-check + unmodified Pico examples
+        shell: bash
+        run: |
+          # builds Raspberry Pi's pioasm (pico-sdk, pinned commit), compares its output with tools/pioasm.py for all programs in
+          # pio/ and pio/stock/, then runs the stock pico-examples programs on pio.v using the OFFICIAL assembler's words
+          export PIOASM=$(tools/build_pioasm.sh)
+          python tools/pioasm_crosscheck.py --emit test/stock_official
+          cd test
+          rm -f results.xml
+          make -f Makefile.stock
+          python -m cocotb_tools.check_results results.xml
+
       - name: Independent decoding (sigrok)
         shell: bash
         run: |
           cd test
           # test/test_pio_sigrok.py dumps the UART / SPI (4 modes) / I2C pads as VCD; sigrok-cli decodes them and
-          # tools/sigrok_check.py compares the decoded bytes with the payload (plus 7 negative checks that must fail)
+          # tools/sigrok_check.py compares the decoded bytes with the payload (plus 10 negative checks that must fail); also decodes the stock-program captures
           rm -f results.xml
           make -f Makefile.sigrok
           python -m cocotb_tools.check_results results.xml
