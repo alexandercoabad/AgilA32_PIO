@@ -3,7 +3,7 @@ name: eqy
 # Not part of the Tiny Tapeout flow; the normal push workflows do not run it.
 # Result so far (local run, Yosys 0.43 + eqy 0.43 + sby): 151 of 152 partitions proved, the CPU/QSPI cluster (partition
 # tt_um_agila32.mem_we) is NOT proved.  This workflow passes while only that known partition is unproven and fails on any other.
-# It has not run on GitHub yet; it uses the OSS CAD Suite like formal.yaml.
+# Ran on GitHub 2 Dec 2026 (151/152 partitions proved); it uses the OSS CAD Suite like formal.yaml.
 on:
   workflow_dispatch:
     inputs:
@@ -44,3 +44,4 @@ jobs:
           path: |
             formal/eqy/work/job/eqy.log
             formal/eqy/work/job/agila/logfile.txt
+            formal/eqy/work/job/agila/**
