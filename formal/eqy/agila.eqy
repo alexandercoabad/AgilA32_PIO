@@ -1,0 +1,22 @@
+# Equivalence check: RTL (src/) vs the final Tiny Tapeout netlist, with eqy.
+# Run through formal/eqy/run.sh (it makes cells.v and netlist.v and fills in @SRC@ and @HERE@).
+
+[gold]
+read -sv -I@SRC@ @SRC@/tt_um_agila32.v @SRC@/rv32i_core.v @SRC@/mem.v @SRC@/qspi_shared_engine.v @SRC@/pio.v @SRC@/pio_sm.v @SRC@/pio_fifo.v
+
+[gate]
+read -sv cells.v netlist.v
+
+[script]
+hierarchy -check -top tt_um_agila32
+prep -flatten
+memory_map
+# the netlist has one wire per bit (name[3]); split the RTL vectors the same way so registers match by name
+splitnets
+# power-up value of every flop = its reset value (flops that exist on one side only start equal)
+techmap -autoproc -max_iter 1 -map @HERE@/reset_init.v
+async2sync
+
+[strategy pdr]
+use sby
+engine abc pdr
