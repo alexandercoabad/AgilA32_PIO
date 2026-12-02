@@ -1,9 +1,9 @@
-# RTL vs final netlist with eqy (experimental, partial)
+# RTL vs final netlist with eqy (partial)
 
 `run.sh <netlist.v>` compares the RTL in `src/` with the final Tiny Tapeout netlist (`tt_um_agila32.v` from the `gds` run's `tt_submission`
 artifact) using eqy (Yosys equivalence checking, OSS CAD Suite) with SymbiYosys `abc pdr` as the engine.
 
-## Result (local run, 2 Dec 2026, Yosys 0.43 + eqy 0.43 + sby, netlist of the 8x4 submission: 31.7k cells, 3,433 flops)
+## Result (2 Dec 2026; the GitHub workflow gave the same 151 / 152 in 3 min 34 s; the numbers below are from the local run, Yosys 0.43 + eqy 0.43 + sby, netlist of the 8x4 submission: 31.7k cells, 3,433 flops)
 
 - **151 of 152 partitions proved**, 1 not proved. About 1.5 minutes for the 151, about 4.5 minutes more for the unproven one.
 - Proved: 943 of 3,310 partition bits (28 %): the PIO instruction memory (`u_pio.imem`), the state-machine registers and FIFOs not tied to the
@@ -34,4 +34,4 @@ the same in RTL and netlist, and it is a start for a full proof.
 - `run.sh`: runs everything and exits 0 only while the unproven partitions are exactly those in `expected_unproven.txt`, 1 if any other
   partition fails or eqy does not run every partition.
 - `.github/workflows/eqy.yaml`: manual workflow; input is the run id of a finished `gds` run (artifact `tt_submission`, name not verified).
-  **Not yet run on GitHub.** Locally only a source build of Yosys / eqy 0.43 was used, not the OSS CAD Suite release.
+  Ran on GitHub on 2 Dec 2026 (OSS CAD Suite): 151 / 152 proved, `mem_we` unproven, as expected. The first local runs used a source build of Yosys / eqy 0.43.
