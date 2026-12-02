@@ -226,8 +226,11 @@ unchanged.
   The `pio-tests` workflow with these steps passed on GitHub on 1 Dec 2026 (every step; artifact `pio-test-logs`: random seeds 1-5 64/64 each, start-up seeds 1-5 13/13 each, no FAIL). The documentation PDF has the same results in the new Appendix D (27 pages).
 - **Equivalence check of the RTL against the final netlist with eqy** (`formal/eqy/`, `.github/workflows/eqy.yaml`, Dec 2026, **partial**):
   151 of 152 partitions proved (28 % of the partition bits: PIO instruction memory, state-machine registers and FIFOs not tied to the CPU bus,
-  pin multiplexing and pad outputs). The partition with the CPU, RAM and QSPI logic (2,367 bits) is **not proved**; the cause is not yet
-  known (probably the one-hot re-encoding of four state machines, which stops eqy matching 38 flops by name). Same result locally (Yosys/eqy 0.43
+  pin multiplexing and pad outputs). The partition with the CPU, RAM and QSPI logic (2,367 bits) is **not proved**. The counterexample
+  (read from the GitHub logs) fails at the start state, before any clock edge, and exactly one of about 7,900 compared signals differs:
+  `u_core.mem_size[1]`, which is a binary bit in the RTL but one flop per value in the netlist, because synthesis re-encoded that register
+  one-hot; eqy pairs the two only because the names are equal. This points to an artefact of the encoding, not a logic difference, but it is
+  not a proof, and the other three re-encoded registers are not yet checked. Same result locally (Yosys/eqy 0.43
   built from source) and in the manual GitHub workflow (OSS CAD Suite, 3 min 34 s, 2 Dec 2026). See `formal/eqy/README.md`.
 - Gate-level tests run on the hardened netlist in CI (first run: 12/12 passing, including the PIO smoke test `test_pio_postlayout_echo_and_pulses`; 2,587 s, about 50 min for the `gl_test` job). Feature 20 adds a second post-layout test, the PIO signature test `test_pio_postlayout_signature`. In the gds run of 5-6 Oct 2026 (push `79f0997`, run #65) the gate-level job passed **13/13** on the placed netlist, signature test included: the signature test took 7,564 s (4.40 million simulated clocks) and the smoke test 3,444 s in that run; the `gl_test` job took 3 h 11 min and the whole `gds` workflow 5 h 52 min (`gds` 2 h 40 min, `gl_test` 3 h 11 min, precheck 8 min; the total is about `gds` plus `gl_test`, so precheck overlaps). That is inside GitHub's 360-minute limit per job, but it is a long wait for every push; run times also vary with the hosted machine.
 

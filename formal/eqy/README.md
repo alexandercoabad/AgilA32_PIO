@@ -9,9 +9,11 @@ artifact) using eqy (Yosys equivalence checking, OSS CAD Suite) with SymbiYosys 
 - Proved: 943 of 3,310 partition bits (28 %): the PIO instruction memory (`u_pio.imem`), the state-machine registers and FIFOs not tied to the
   CPU bus, the input synchronisers, the pin multiplexing and the pad outputs (`uo_out`, `uio_out`, `uio_oe`, LEDs).
 - **Not proved:** partition `tt_um_agila32.mem_we` (2,367 bits): the CPU register file and datapath (`u_core.*`), the 32-word RAM
-  (`u_mem.ram_words`), the QSPI engine (`u_mem.u_qspi`) and the part of the PIO connected to the CPU bus. PDR reports a counterexample in one
-  time step. I did not get the trace (no solver on that machine to replay it), so it is **not known whether this is a real difference or an
-  artefact**. The gate-level simulations of the same netlist pass, which argues for an artefact, but that is not a proof.
+  (`u_mem.ram_words`), the QSPI engine (`u_mem.u_qspi`) and the part of the PIO connected to the CPU bus. PDR reports a counterexample at the start state (frame 0), before any clock edge. In the trace of the GitHub run
+  exactly one of about 7,900 compared signals differs: `u_core.mem_size[1]` (RTL 1, netlist 0). The RTL register is a 2-bit binary number,
+  the netlist has it one-hot (one flop per value), so eqy compares a binary bit with a one-hot bit because the names are equal. This is
+  very likely an **artefact of the encoding, not a logic difference**, but it is not proved: the check stops at the first mismatch and the
+  other three re-encoded registers are not yet checked.
 - Probable cause of the artefact: eqy matches registers by name. 3,395 of the 3,433 netlist flops match an RTL register by name; 38
   do not (44 RTL flops have no counterpart). Yosys re-encoded four state machines one-hot (`u_core.state`, `u_core.mem_size`,
   `u_mem.u_qspi.data_bits`, `u_mem.u_qspi.half_period_r`) and merged some duplicate registers, which then have no name. Those flops sit in the
