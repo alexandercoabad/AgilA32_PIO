@@ -27,7 +27,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "${{ inputs.gds_run_id }}" -n tt_submission -D nl
+          RUN_ID=$(echo "${{ inputs.gds_run_id }}" | grep -oE '[0-9]{6,}' | head -1)
+          echo "run id: $RUN_ID"
+          gh run download "$RUN_ID" -n tt_submission -D nl
           NET=$(find nl -name tt_um_agila32.v | head -1)
           test -n "$NET" && echo "NETLIST=$NET" >> "$GITHUB_ENV"
           echo "netlist: $NET ($(wc -l < "$NET") lines)"
