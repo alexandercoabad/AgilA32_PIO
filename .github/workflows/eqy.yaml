@@ -46,4 +46,8 @@ jobs:
           path: |
             formal/eqy/work/job/eqy.log
             formal/eqy/work/job/agila/logfile.txt
-            formal/eqy/work/job/agila/**
+            formal/eqy/work/job/agila/**/*.log
+            formal/eqy/work/job/agila/**/*.vcd
+            formal/eqy/work/job/agila/**/*.yw
+            formal/eqy/work/job/agila/**/*.txt
+            formal/eqy/work/job/agila/**/*.list
