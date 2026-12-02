@@ -1,0 +1,44 @@
+name: eqy
+# EXPERIMENTAL, manual only: equivalence check of the RTL (src/) against the final Tiny Tapeout netlist with eqy (formal/eqy/README.md).
+# Not part of the Tiny Tapeout flow; the normal push workflows do not run it.
+# Result so far (local run, Yosys 0.43 + eqy 0.43 + sby): 151 of 152 partitions proved, the CPU/QSPI cluster (partition
+# tt_um_agila32.mem_we) is NOT proved.  This workflow passes while only that known partition is unproven and fails on any other.
+# It has not run on GitHub yet; it uses the OSS CAD Suite like formal.yaml.
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run_id:
+        description: "Run id of a finished 'gds' workflow run whose artifact 'tt_submission' holds the netlist (the number in the run URL)"
+        type: string
+        required: true
+jobs:
+  eqy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+      - name: Install the OSS CAD Suite (Yosys, SymbiYosys, eqy, abc)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Get the netlist from the gds run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ inputs.gds_run_id }}" -n tt_submission -D nl
+          NET=$(find nl -name tt_um_agila32.v | head -1)
+          test -n "$NET" && echo "NETLIST=$NET" >> "$GITHUB_ENV"
+          echo "netlist: $NET ($(wc -l < "$NET") lines)"
+      - name: Equivalence check (eqy)
+        shell: bash
+        run: bash formal/eqy/run.sh "$NETLIST"
+      - name: Upload logs
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: eqy-logs
+          path: |
+            formal/eqy/work/job/eqy.log
+            formal/eqy/work/job/agila/logfile.txt
