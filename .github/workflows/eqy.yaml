@@ -30,7 +30,9 @@ jobs:
           RUN_ID=$(echo "${{ inputs.gds_run_id }}" | grep -oE '[0-9]{6,}' | head -1)
           echo "run id: $RUN_ID"
           gh run download "$RUN_ID" -n tt_submission -D nl
-          NET=$(find nl -name tt_um_agila32.v | head -1)
+          find nl -type f | head -50
+          NET=$(find nl -name tt_um_agila32.v -print0 | xargs -0 grep -l "sg13cmos5l_" | head -1)
+          test -n "$NET" || { echo "no netlist with sg13cmos5l cells found in the artifact (is this a gds run?)"; exit 1; }
           test -n "$NET" && echo "NETLIST=$NET" >> "$GITHUB_ENV"
           echo "netlist: $NET ($(wc -l < "$NET") lines)"
       - name: Equivalence check (eqy)
