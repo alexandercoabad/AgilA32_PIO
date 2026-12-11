@@ -386,6 +386,15 @@ https://gds-viewer.tinytapeout.com/?model=https://alexandercoabad.github.io/Agil
       while timing-repair buffers fall from 8,762 to 6,225; the RTL, flip-flop count and `config.json` are unchanged. Setup slack at the
       slow corner is +20.6 ns (+20.2 ns in #90), hold slack +0.62 ns, 0 DRC / LVS / antenna errors in both runs. The `gds` job is longer than in #90 (5 h 0 min against 4 h 34 min), so its margin under GitHub's six-hour job limit is
       about 1 h; the precheck is much faster (51 min against 4 h 47 min).
+- [x] **Final run on the submission commit: gds run #144** (`7f4c8d2`, `main`, started by hand on 11 Dec 2026, same `src/` as run #122): success,
+      5 h 14 min 32 s; `gds` 4 h 1 min, `precheck` 1 h 13 min (10/10), `gl_test` 15 min 7 s (13/13), `viewer` 27 s; 43,695 cells (excluding fill/tap),
+      47.2 % routing utilisation, 3,551,718 um wire length, 3,433 flip-flops. The figures differ slightly from run #122 with the same source, so
+      the flow's result varies a little between runs. The same commit passed `test` #142, `docs` #142 and `formal` #4 and #5 (#5 with the mutant check: all 28 mutants rejected).
+- [x] **Whole chip on an FPGA (12 Dec 2026, `fpga/`)**: all of `src/` (commit `7f4c8d2`) synthesised and placed and routed with Yosys `synth_ecp5` and
+      nextpnr-ecp5 for a Lattice ECP5 LFE5U-85F at a 24 MHz target: 25,419 LUT4, 3,432 flip-flops, 499 carry cells, 1 multiplier; maximum frequency 32.20 MHz
+      (pass at 24 MHz). `fpga/design.sv` and `fpga/testbench.sv` are a single-file full-chip simulation (the boot-ROM timeout, flash fallback and RAM bootload
+      test, four PASS lines with Icarus Verilog 12.0) for an online simulator. This is an implementation and timing result, not a run on a physical board. The
+      chip does not fit the iCE40UP5K of the `fpga.yaml` workflow (about 25,000 LUTs needed), so that workflow is not expected to pass. Reproduce: `sh fpga/fpga_ecp5_check.sh`; details in `fpga/FPGA_RESULT.md` and Appendix E of the PDF.
 - [x] **PIO block (protocol emulator)**: two RP2040-compatible PIO state
       machines + shared 32-word instruction memory + FIFOs at
       `PIO_IDX`/`PIO_DATA` (`0xFF`/`0xFE`), pins 0-9 (`uo_out[7:0]`,
