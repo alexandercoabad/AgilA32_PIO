@@ -21,6 +21,5 @@ Run `sh fpga_ecp5_check.sh` to reproduce.
 The RV32I core alone (not the PIO, QSPI engine or boot ROM; they do not fit) ran on the Tiny Tapeout FPGA breakout (iCE40UP5K) on a demoboard.
 A program in its own 256-byte memory writes one character at a time to an output register that drives the demoboard's 7-segment display
 (PILIPINAS AGILA32, about 0.3 s per character, repeating). Bitstream built by the GitHub `fpga` workflow of https://github.com/alexandercoabad/AgilA32_FPGA_core
-(OSS CAD Suite, nextpnr: 4,006 of 5,280 logic cells, 16.75 MHz maximum), run at 2 MHz, set as the board's default project (config.ini);
-it starts by itself at power-up. A video was recorded. The bitstream that ran used the first character table (lowercase n); the table with the
-ASIC image's patterns is simulated but not yet loaded on the board. Details: https://github.com/alexandercoabad/AgilA32_FPGA_core (HARDWARE_7SEG.md).
+(OSS CAD Suite, nextpnr: about 4,000 of 5,280 logic cells, about 16.75 MHz maximum), run at 2 MHz, set as the board's default project (config.ini);
+it starts by itself at power-up. A video was recorded. The character table is the same 16 patterns as the ASIC's PILIPINAS AGILA32 image (roofed N, decimal point lit on I, A and 2), so the board matches the web simulator (confirmed on the video). Details: https://github.com/alexandercoabad/AgilA32_FPGA_core (HARDWARE_7SEG.md).
