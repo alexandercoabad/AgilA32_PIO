@@ -24,6 +24,15 @@ RISC-V core is where this whole line of projects started.
 - **C and assembly programs**: `c/` holds a small C flow for the 44-byte GPIO-bootloader window with examples (blink, counter, chase, switches, PILIPINAS LASALLE on a 7-segment display); see `c/README.md`.
 - **Submission checklist** with the evidence for each requirement: `SUBMISSION.md`.
 
+## AgilA32 core FPGA test 
+https://github.com/alexandercoabad/AgilA32_FPGA_core
+
+
+
+https://github.com/user-attachments/assets/a4bf3ee1-a60f-4195-830f-28eb0260f8d1
+
+
+
 ## Protocol coverage
 
 **Test counts** (all run by `make standalone-tests` in `test/`, and on every push by `.github/workflows/pio-tests.yaml`): **120 cocotb protocol tests**
