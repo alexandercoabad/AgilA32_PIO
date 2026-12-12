@@ -436,6 +436,10 @@ https://gds-viewer.tinytapeout.com/?model=https://alexandercoabad.github.io/Agil
       (`pio_fifo.v` properties and reference-queue equivalence, `pio_sm.v` properties and clock-divider period), all passing in the
       manual `formal.yaml` workflow (run #3, push `f03db8d`, 2 min 20 s); all 28 mutants of the design rejected (39 harness checks), locally and in that run (`mutants` option ticked).
       Not formal: `pio.v`, `mem.v`, the CPU core, the QSPI engine; clock-divider timing only for dividers below 8.0.
+### Known limitations and future work (not required for the submission)
+
+These items are planned extensions and stated limits. None of them changes the design that passed the GDS, precheck and gate-level runs (`src/` is unchanged); they are listed so the scope of the verification is clear.
+
 - [ ] **Step 3, in progress (redesigned):** a bitmap font + terminal renderer
       tying the PS/2 keyboard to the ST7789 display, so keystrokes appear on
       screen. The first plan -- interleave the polled PS/2 reader and the
@@ -695,7 +699,7 @@ To learn more and get started, visit https://tinytapeout.com.
 
 ## What next?
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
+- [Submit your design to the next shuttle](https://app.tinytapeout.com/). (For the Jane Street competition the entry goes through the competition's own submission form; no tiles are bought on the Tiny Tapeout app.)
 - Share your project on your social network of choice:
   - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
   - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
