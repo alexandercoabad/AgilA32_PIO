@@ -32,6 +32,17 @@ https://github.com/alexandercoabad/AgilA32_FPGA_core
 https://github.com/user-attachments/assets/a4bf3ee1-a60f-4195-830f-28eb0260f8d1
 
 
+## AgilA32 QSPI Pmod FPGA test
+https://github.com/alexandercoabad/AgilA32_FPGA_qspi
+
+
+
+https://github.com/user-attachments/assets/05ed73ce-c9e3-4d18-86e7-191d08e40df8
+
+
+
+
+
 
 ## Protocol coverage
 
